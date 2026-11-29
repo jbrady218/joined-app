@@ -2,10 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000d28"><meta name="apple-mobile-web-app-title" content="Henos"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png"><title>Henos</title>
 <style>html,body{margin:0;height:100%;background:#071a31;overflow:hidden}</style>
 </head><body>
-<div id="sp" aria-label="Henos"><!--joined-splash-v4-->
+<div id="sp" aria-label="Henos"><!--joined-splash-v5-->
 <style>
 #sp{position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 42%,#081b37 0%,#000d28 100%);transition:opacity .45s ease;overflow:hidden}
-#sp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:spin .8s ease-out .05s forwards}
+#sp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.07);transform-origin:50% 58%;opacity:0;animation:spin .8s ease-out .05s forwards}
+#sp::before{content:"";position:absolute;left:0;right:0;top:0;height:26%;z-index:2;background:linear-gradient(#06142d 0%,#06142d 35%,rgba(6,20,45,0) 100%);pointer-events:none}
 @media (min-aspect-ratio:1/1){#sp img{object-fit:contain}}
 @keyframes spin{to{opacity:1}}
 #sp.wait img{animation:spin .8s ease-out .05s forwards,sppulse 1.8s ease-in-out .9s infinite}
@@ -18,7 +19,7 @@
 <script>
 (async function(){
   var SRC='https://raw.githubusercontent.com/jbrady218/joined-app/main/app.html',KEY='/__joined_app',SHOW=3200,t0=Date.now(),sp=document.getElementById('sp');
-  try{caches.open('joined').then(function(c){return c.match('/__joined_splash')}).then(function(r){return r&&r.text()}).then(function(t){if(t&&t.indexOf('<!--joined-splash-')===0&&t.split('\n')[0]!=='<!--joined-splash-v4-->'&&Date.now()-t0<600)sp.innerHTML=t;}).catch(function(){})}catch(e){}
+  try{caches.open('joined').then(function(c){return c.match('/__joined_splash')}).then(function(r){return r&&r.text()}).then(function(t){if(t&&t.indexOf('<!--joined-splash-')===0&&t.split('\n')[0]!=='<!--joined-splash-v5-->'&&Date.now()-t0<600)sp.innerHTML=t;}).catch(function(){})}catch(e){}
   function ok(h){return h&&h.indexOf('<title>Henos</title>')>=0&&h.indexOf('route();')>=0}
   async function get(u,ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms);
     try{var r=await fetch(u,{cache:'no-store',signal:c.signal});if(!r.ok)throw 0;var h=await r.text();if(!ok(h))throw 0;return h}finally{clearTimeout(t)}}

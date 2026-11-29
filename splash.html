@@ -1,7 +1,8 @@
-<!--joined-splash-v4-->
+<!--joined-splash-v5-->
 <style>
 #sp{position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 42%,#081b37 0%,#000d28 100%);transition:opacity .45s ease;overflow:hidden}
-#sp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:spin .8s ease-out .05s forwards}
+#sp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.07);transform-origin:50% 58%;opacity:0;animation:spin .8s ease-out .05s forwards}
+#sp::before{content:"";position:absolute;left:0;right:0;top:0;height:26%;z-index:2;background:linear-gradient(#06142d 0%,#06142d 35%,rgba(6,20,45,0) 100%);pointer-events:none}
 @media (min-aspect-ratio:1/1){#sp img{object-fit:contain}}
 @keyframes spin{to{opacity:1}}
 #sp.wait img{animation:spin .8s ease-out .05s forwards,sppulse 1.8s ease-in-out .9s infinite}
