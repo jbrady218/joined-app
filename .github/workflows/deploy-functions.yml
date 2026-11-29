@@ -6,7 +6,7 @@ name: Deploy Firebase functions
 on:
   push:
     branches: [main]
-    paths: ["deploy/joined-site/functions/**", "deploy/joined-site/public/index.html"]
+    paths: ["deploy/joined-site/functions/**", "deploy/joined-site/public/index.html", "deploy/joined-site/firebase.json"]
   workflow_dispatch:
     inputs:
       set_key:
