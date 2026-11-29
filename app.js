@@ -174,7 +174,7 @@ const READY_BASE={"Daniel":["dan",12],"Hosea":["hos",14],"Joel":["joel",3],"Matt
 const READY=Object.assign({},READY_BASE,typeof MORE_READY!=="undefined"?MORE_READY:{});
 const ICO={topics:`<svg viewBox="0 0 24 24"><path d="M4 6h7v7H4zM13 6h7v4h-7zM13 12h7v7h-7zM4 15h7v4H4z"/></svg>`,teach:`<svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`,lesson:`<svg viewBox="0 0 24 24"><path d="M4 5h16v11H4z"/><path d="M8 20h8M12 16v4M7 9h6M7 12h9"/></svg>`,book:`<svg viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/></svg>`};
 function homeFoot(){return `<footer class="h-foot"><div class="foot-row"><p><strong>Free for everyone.</strong> If this site helps your study, a small gift keeps it running.</p><button class="btn donate-btn" disabled title="Connect a Ko-fi, Buy Me a Coffee or PayPal link here">Donate</button></div>
-    <button class="linkbtn" data-tour style="align-self:flex-start">How to use Joined</button>
+    <button class="linkbtn" data-tour style="align-self:flex-start">How to use Henos</button>
     <details><summary>Add this site to your Home Screen</summary><p><strong>iPhone or iPad (Safari):</strong> tap Share, then <i>Add to Home Screen</i>. <strong>Android (Chrome):</strong> tap ⋮, then <i>Add to Home screen</i>. <strong>Computer:</strong> click the install icon in the address bar.</p></details>
     <p class="muted">Not an official publication of The Church of Jesus Christ of Latter-day Saints.</p></footer>`;}
 const studyLinks=()=>`<section class="hsect"><h2 class="h4-h">Study and prepare</h2><div class="links3">
@@ -187,9 +187,10 @@ function renderHome(){
   const w=cfmNow(),rec=recentItems();
   const IC={read:`<svg viewBox="0 0 24 24"><path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg>`,cal:`<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`};
   $("#reader").innerHTML=`<div class="home4">${famButton()}
-  <section class="hero4"><img class="h4-mark" src="${LOGO_MARK}" alt="Joined logo: a bundle of sticks bound together over an open book">
-    <h1 class="h4-word">Joined</h1><span class="h4-orn" aria-hidden="true"></span><p class="h4-tag">“They shall become one in thine hand.”</p>
-    <div class="h4-acts"><button class="btn h4-tour" data-tour>How to use Joined</button></div></section>
+  <section class="hero4"><img class="h4-mark" src="${LOGO_MARK}" alt="Henos logo: a bundle of sticks bound together over an open book">
+    <h1 class="h4-word">Henos</h1><span class="h4-orn" aria-hidden="true"></span><p class="h4-tag">“They shall become one in thine hand.”</p>
+    <details class="h4-mean"><summary>What does Henos mean?</summary><p><b>Henos</b> comes from <span class="gk">ἕν</span> (<i>hen</i>), the Greek word for <b>“one.”</b> It is the word Jesus used when He prayed that His followers “may be <b>one</b>” (John 17:21).</p><p>The logo shows sticks bound together over an open book. In Ezekiel 37:16–17 the Lord tells the prophet to join two sticks into one: “they shall become one in thine hand.” Latter-day Saints see the Bible and the Book of Mormon in those sticks, and this app is built to help the scriptures, and the people who read them, become one.</p></details>
+    <div class="h4-acts"><button class="btn h4-tour" data-tour>How to use Henos</button></div></section>
 
   <section class="today4">
     <a class="t4row" href="${hashFor(lb,lc)}"><span class="t4-ico" aria-hidden="true">${IC.read}</span><div class="t4-txt"><span class="t4-eye">Resume</span><strong>${chapLabel(lb,lc)}</strong><span>${esc(CHAPTERS[CK(lb,lc)].title)}</span></div><span class="arr" aria-hidden="true">→</span></a>
@@ -493,7 +494,7 @@ function renderReader(){
     h+=`<div class="verse${hl?" hl-"+hl:""}${panelView.type==="verse"&&panelView.ref===ref?" sel":""}" id="${vid(ref)}">${body}</div>`;
   }
   h+=`</div><div class="fns" aria-label="Footnotes">${fns.map(x=>{const t=TERMS[x.k];return `<button data-term="${x.k}"><b>${x.v}</b><i>${x.l}</i>${esc(t.name)}: ${esc(t.plain.split(/(?<=\.)\s/)[0])}</button>`;}).join("")}</div></div>`;
-  h+=`<p class="foot">Chapter headings and footnotes written for Joined. Notes and books are saved in this browser only.</p>`;
+  h+=`<p class="foot">Chapter headings and footnotes written for Henos. Notes and books are saved in this browser only.</p>`;
   $("#reader").innerHTML=h;
 }
 function noteHTML(n,showRef){
@@ -738,7 +739,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#panel").classLis
 // ---- Guided tour: a full-screen, step-by-step walkthrough ----
 const MOCK_MAP=()=>`<div class="mk-map" style="background-image:url('${BASES.ne.img}')"><span class="mk-pin" style="left:62%;top:44%"></span><span class="mk-pinlbl" style="left:65%;top:36%">Babylon</span></div>`;
 const TOUR=[
- {t:"Welcome to Joined",p:["Joined helps you understand what the scriptures say and why.","Read any chapter like printed scriptures. When something is hard to understand, tap it. Help opens beside the text (or at the bottom of your phone), and the scripture stays in front of you."],
+ {t:"Welcome to Henos",p:["Henos helps you understand what the scriptures say and why. The name comes from the Greek word for “one” (<i>hen</i>, as in John 17:21: “that they all may be one”), and the logo is the sticks of Ezekiel 37 joined in your hand.","Read any chapter like printed scriptures. When something is hard to understand, tap it. Help opens beside the text (or at the bottom of your phone), and the scripture stays in front of you."],
   m:`<div class="mk-welcome"><img src="${LOGO_MARK}" alt=""><div><b>Understand the words</b><b>Understand the history</b><b>See what prophets taught</b></div></div>`},
  {t:"Tap a word with a small letter",p:["Small gray letters, like the ᵃ before <i>Ashpenaz</i>, mark words with a footnote.","Tap the word to hear how it's said, read what it means in plain English, see the background, and find it on a map."],
   m:`<div class="mk-page"><p><b>3</b> And the king spake unto <span class="mk-hit"><sup>a</sup>Ashpenaz</span> the master of his eunuchs…</p></div>
@@ -758,10 +759,10 @@ const TOUR=[
  {t:"The Book of Mormon beside the Bible",p:["Many Book of Mormon chapters quote or retell the Bible: the Sermon on the Mount in 3 Nephi 12–14, Malachi in 3 Nephi 24–25, and Isaiah in 1 and 2 Nephi, Mosiah and 3 Nephi.","At the top of those chapters, choose <b>Modern</b> to see the Bible verse under each verse, or <b>Compare</b> to see exactly which words differ. A Bible chapter also links to the Book of Mormon chapter that quotes it."],
   m:`<div class="mk-page"><p class="mk-sel"><b>3</b> Blessed are the poor in spirit who come unto me…</p></div>
      <div class="mk-card"><div class="mk-tabs"><span>Book of Mormon</span><span>Modern</span><span class="on">Compare</span></div><p><b>MATTHEW 5:3</b> Blessed are the poor in spirit<ins> who come unto me</ins>: for theirs is the kingdom of heaven.</p></div>`},
- {t:"Seek: find it by meaning",p:["Tap the gold <b>Joined</b> button in the middle of the bottom bar.","Describe what you're looking for the way you'd tell a friend, like “the verse I highlighted where Nephi went into Jerusalem not knowing what to do.” Seek finds matching verses, your own highlights and Conference talks, and always shows the real scripture text.","You get 20 free Seek searches. Typing a verse (1 Nephi 3:7), a name or a word works for free, always."],
+ {t:"Seek: find it by meaning",p:["Tap the gold <b>Henos</b> button in the middle of the bottom bar.","Describe what you're looking for the way you'd tell a friend, like “the verse I highlighted where Nephi went into Jerusalem not knowing what to do.” Seek finds matching verses, your own highlights and Conference talks, and always shows the real scripture text.","You get 20 free Seek searches. Typing a verse (1 Nephi 3:7), a name or a word works for free, always."],
   m:`<div class="mk-seekq">“the verse I highlighted where Nephi went into Jerusalem…”</div>
      <div class="mk-card"><div class="mk-skmeta"><span class="mk-skk">YOUR HIGHLIGHT</span><b>1 Nephi 4:6</b></div><p>And I was led by the Spirit, not knowing beforehand the things which I should do.</p><p class="mk-skwhy">Why it fits: Nephi went in not knowing what to do.</p></div>`},
- {t:"Find your way around",p:["<b>Scriptures:</b> all five volumes on one screen. Pick a volume, then a book, then a chapter.","<b>Continue:</b> jump back to where you left off.","<b>Seek:</b> the big middle button.","<b>Study:</b> your highlights and notes, the original Greek and Hebrew words, your books, help preparing a lesson or talk, and today's Come, Follow Me lesson.","<b>Account:</b> sign in to keep your notes, highlights and name on every device.","Tap the Joined logo at the top for the home page. While you read, the bars slide away as you scroll down and return when you scroll up. Double-tap empty space to hide or show them. Swipe left or right to change chapters."],
+ {t:"Find your way around",p:["<b>Scriptures:</b> all five volumes on one screen. Pick a volume, then a book, then a chapter.","<b>Continue:</b> jump back to where you left off.","<b>Seek:</b> the big middle button.","<b>Study:</b> your highlights and notes, the original Greek and Hebrew words, your books, help preparing a lesson or talk, and today's Come, Follow Me lesson.","<b>Account:</b> sign in to keep your notes, highlights and name on every device.","Tap the Henos logo at the top for the home page. While you read, the bars slide away as you scroll down and return when you scroll up. Double-tap empty space to hide or show them. Swipe left or right to change chapters."],
   m:`<div class="mk-bar">${["Scriptures","Continue","","Study","Sign in"].map(n=>n?`<span>${n}</span>`:`<span class="mk-orb"><img src="${LOGO_MARK}" alt=""></span>`).join("")}</div>`}];
 let tourI=0;
 function tourHTML(){const s=TOUR[tourI],last=tourI===TOUR.length-1;

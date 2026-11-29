@@ -3,7 +3,7 @@ head=open('head.html').read()
 b64=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 body='''
 <header class="top"><div class="top-in">
-  <button class="brand" data-home aria-label="Joined home"><img class="brand-ico" src="__ICON__" alt=""><span class="bn">Joined</span><small>Prototype</small></button>
+  <button class="brand" data-home aria-label="Henos home"><img class="brand-ico" src="__ICON__" alt=""><span class="bn">Henos</span><small>Prototype</small></button>
   <div class="seg read-only" id="chapseg" role="group" aria-label="Chapter"></div>
   <div class="seg read-only bible-only" role="group" aria-label="Translation"><button data-mode="kjv">KJV</button><button data-mode="web">Modern</button><button data-mode="both">Both</button></div>
 </div>

@@ -1,4 +1,4 @@
-<title>Joined</title>
+<title>Henos</title>
 <style>html,body{margin:0;height:100%;background:#071a31;overflow:hidden}</style>
 </head><body>
 <div id="sp" aria-label="Henos"><!--joined-splash-v4-->
@@ -18,7 +18,7 @@
 (async function(){
   var SRC='https://raw.githubusercontent.com/jbrady218/joined-app/main/app.html',KEY='/__joined_app',SHOW=3200,t0=Date.now(),sp=document.getElementById('sp');
   try{caches.open('joined').then(function(c){return c.match('/__joined_splash')}).then(function(r){return r&&r.text()}).then(function(t){if(t&&t.indexOf('<!--joined-splash-')===0&&t.split('\n')[0]!=='<!--joined-splash-v4-->'&&Date.now()-t0<600)sp.innerHTML=t;}).catch(function(){})}catch(e){}
-  function ok(h){return h&&h.indexOf('<title>Joined</title>')>=0&&h.indexOf('route();')>=0}
+  function ok(h){return h&&h.indexOf('<title>Henos</title>')>=0&&h.indexOf('route();')>=0}
   async function get(u,ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms);
     try{var r=await fetch(u,{cache:'no-store',signal:c.signal});if(!r.ok)throw 0;var h=await r.text();if(!ok(h))throw 0;return h}finally{clearTimeout(t)}}
   async function cached(){try{var r=await (await caches.open('joined')).match(KEY);if(r){var h=await r.text();if(ok(h))return h}}catch(e){}}

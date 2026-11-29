@@ -1,5 +1,5 @@
 // ---- Bring in a lesson from a link ----
-// Paste (or share) a link to a lesson on the Church's website. Joined reads the page, splits it into its sections,
+// Paste (or share) a link to a lesson on the Church's website. Henos reads the page, splits it into its sections,
 // and places each section in the scripture chapter at the verses it teaches. The lesson then opens in the lesson builder.
 const IMPORT_API="https://joined-3adda.web.app/api/lesson";
 const SCR_SLUG={dan:"dan",hosea:"hos",joel:"joel",matt:"mat","1-ne":"1ne",dc:"dc",abr:"abr"};
@@ -78,7 +78,7 @@ async function importLesson(raw,pasted){const url=cleanUrl(raw||"");
     if(pasted)parsed=parseLessonText(pasted);
     else{const p=await fetchLessonPage(url);parsed=parseLessonHTML(p.body,p.title);}
     const secs=placeSections(parsed);
-    if(!secs.length){impStatus(`This lesson doesn't point to any chapter that's in Joined yet.`,true);IMP_BUSY=false;return;}
+    if(!secs.length){impStatus(`This lesson doesn't point to any chapter that's in Henos yet.`,true);IMP_BUSY=false;return;}
     const sem=/seminary/i.test(url||""),cfm=/come-follow-me/i.test(url||"");const id=(sem?"semimp_":cfm?"cfmimp_":"ownimp_")+impHash(url||parsed.meta.title);
     const chs=[...new Set(secs.map(x=>x.k))];
     S.imports=S.imports||{};S.imports[id]={u:url||"",t:parsed.meta.title||"Imported lesson",n:sem?"Seminary":cfm?"Come, Follow Me":"Lesson",
@@ -89,7 +89,7 @@ async function importLesson(raw,pasted){const url=cleanUrl(raw||"");
     location.hash=`#build-${f.b}-${f.c}~${id}`;}
   catch(e){IMP_BUSY=false;impStatus("Couldn't read that page from here. Open it, copy the whole page, and paste it in the box below.",true,true);}}
 function impStatus(m,err,showPaste){const s=$("#impstat");if(s){s.textContent=m;s.className="impstat"+(err?" err":"");}const p=$("#imppaste");if(p&&showPaste)p.hidden=false;}
-function importBox(){return `<form class="impform" id="impform"><label for="impurl"><strong>Bring in a lesson from a link</strong><span>Paste the link to a seminary or Come, Follow Me lesson. Joined reads it and puts each part of the lesson next to the verses it teaches.</span></label>
+function importBox(){return `<form class="impform" id="impform"><label for="impurl"><strong>Bring in a lesson from a link</strong><span>Paste the link to a seminary or Come, Follow Me lesson. Henos reads it and puts each part of the lesson next to the verses it teaches.</span></label>
   <div class="improw"><input id="impurl" type="url" inputmode="url" placeholder="https://www.churchofjesuschrist.org/study/manual/…" autocomplete="off"><button class="btn primary" type="submit">Bring it in</button></div>
   <p id="impstat" class="impstat" aria-live="polite"></p>
   <div id="imppaste" hidden><textarea id="imptext" rows="3" placeholder="Paste the whole lesson page here"></textarea><button class="btn" type="button" data-imppaste>Use pasted text</button></div></form>`;}
@@ -100,7 +100,7 @@ function importedList(){const L=Object.entries(S.imports||{});if(!L.length)retur
 document.addEventListener("submit",e=>{if(e.target.id!=="impform")return;e.preventDefault();if(!IMP_BUSY)importLesson($("#impurl").value);});
 document.addEventListener("click",e=>{const p=e.target.closest("[data-imppaste]");if(p){const t=$("#imptext").value;if(t.length<200){toast("Copy the whole lesson page, then paste it.");return;}importLesson($("#impurl").value,t);return;}
   const d=e.target.closest("[data-impdel]");if(d){const id=d.dataset.impdel;delete S.imports[id];if(S.mtext)delete S.mtext[id];delete MAN[id];registerImports();save();route();toast("Removed.");}});
-// A link shared into Joined: #import=<url>, or ?url= / ?text= from the phone's share menu (Android)
+// A link shared into Henos: #import=<url>, or ?url= / ?text= from the phone's share menu (Android)
 function takeSharedLink(){const q=new URLSearchParams(location.search),h=location.hash.match(/^#import=(.+)$/);
   let u=h?decodeURIComponent(h[1]):(q.get("url")||(q.get("text")||"").match(/https?:\/\/\S+/)?.[0]||"");
   if(!u)return false;if(q.get("url")||q.get("text"))history.replaceState(null,"",location.pathname);

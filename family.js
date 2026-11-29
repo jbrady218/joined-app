@@ -17,7 +17,7 @@ function famHTML(){if(typeof FAM==="undefined")return "";const {iso,date,day}=fa
   if(!day)return `<section class="fam"><div class="fam-head"><div><span class="eyebrow">Family Come, Follow Me</span><h2>${esc(dl)}</h2></div></div><p class="muted">Readings for this day aren't ready yet. Open this week's <a href="https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-old-testament-2026?lang=eng" target="_blank" rel="noopener">Come, Follow Me lesson ↗</a>.</p>${nav}</section>`;
   const W=FAM_WEEKS[day.w],a=day.a[ai],book=a.r.replace(/\s[\d:–,;\s]+$/,""),c=a.v[0][0];
   const inJoined=Object.entries(BOOKS).find(([k,B])=>B.name===book||bname(k)===book),jk=inJoined&&inJoined[1].chs.includes(c)?inJoined[0]:null;
-  const read=jk?`<a class="btn" href="#${jk}-${c}">Read ${esc(book)} ${c} in Joined</a>`:`<a class="btn" href="https://www.churchofjesuschrist.org/study/scriptures/${GL_SLUG[book]||""}/${c}?lang=eng" target="_blank" rel="noopener">Read ${esc(book)} ${c} ↗</a>`;
+  const read=jk?`<a class="btn" href="#${jk}-${c}">Read ${esc(book)} ${c} in Henos</a>`:`<a class="btn" href="https://www.churchofjesuschrist.org/study/scriptures/${GL_SLUG[book]||""}/${c}?lang=eng" target="_blank" rel="noopener">Read ${esc(book)} ${c} ↗</a>`;
   const vs=FAM_ALL||a.v.length<=4?a.v:a.v.slice(0,3);let lastC=null;
   const verses=vs.map(([cc,v,t])=>{const lab=(lastC!==null&&cc!==lastC)||(lastC===null&&a.v.some(x=>x[0]!==cc))?`${cc}:${v}`:v;lastC=cc;return `<p><b>${lab}</b> ${esc(t)}</p>`;}).join("");
   return `<section class="fam" aria-label="Family Come, Follow Me">
@@ -62,9 +62,9 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
 const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const fmtTime=t=>{const [h,m]=t.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});};
 function remHTML(){const t=S.famTime||"19:30";
-  if(isIOS&&!isStandalone())return `<span><b>Daily reminders:</b> on iPhone, first add Joined to your Home Screen (tap Share, then <i>Add to Home Screen</i>), then open it from there.</span>`;
-  if(!("Notification" in window)||!("serviceWorker" in navigator))return `<span>This browser can't show reminders. Try Chrome, or Safari on an iPhone with Joined on your Home Screen.</span>`;
-  if(typeof PUBLIC_SITE!=="undefined"&&!PUBLIC_SITE)return `<span>Daily reminders work on the public Joined site.</span>`;
+  if(isIOS&&!isStandalone())return `<span><b>Daily reminders:</b> on iPhone, first add Henos to your Home Screen (tap Share, then <i>Add to Home Screen</i>), then open it from there.</span>`;
+  if(!("Notification" in window)||!("serviceWorker" in navigator))return `<span>This browser can't show reminders. Try Chrome, or Safari on an iPhone with Henos on your Home Screen.</span>`;
+  if(typeof PUBLIC_SITE!=="undefined"&&!PUBLIC_SITE)return `<span>Daily reminders work on the public Henos site.</span>`;
   if(!ACC.user)return `<span>Get a reminder every day to read together.</span><button class="btn" data-acct>Sign in to turn on</button>`;
   if(S.famRemOn)return `<span>🔔 Daily reminder on at <b>${esc(fmtTime(t))}</b></span><input type="time" id="famtime" value="${esc(t)}" aria-label="Reminder time"><button class="lnk" data-remoff>Turn off</button>`;
   return `<span>Remind me every day at</span><input type="time" id="famtime" value="${esc(t)}" aria-label="Reminder time"><button class="btn primary" data-remon>Turn on reminders</button>`;}

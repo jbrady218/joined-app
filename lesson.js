@@ -156,7 +156,7 @@ function renderBuildGroup(id){LB=null;LBL=null;
    `<div class="bp-lessons">${g.ls.map(l=>{const M=MAN[l],chs=lessonChs(l);return `<div class="bp-lesson"><div class="eyebrow">${esc(M.d)}</div><h3>${esc(M.t)}</h3>
      <div class="bp-chs">${chs.map(k=>{const {b,c}=PCK(k),n=MS[k].filter(x=>x.s===l).length;return `<a class="bp-ch" href="#build-${b}-${c}~${l}"><strong>${esc(chapLabel(b,c))}</strong><span>${n} section${n>1?"s":""}</span></a>`;}).join("")}</div>
      <a class="m-link" href="${M.u}" target="_blank" rel="noopener">Open this lesson in the manual ↗</a></div>`;}).join("")}</div>
-   <p class="muted" style="font-size:13px">Joined only has some chapters so far, so a lesson may cover more chapters than you see here.</p>`);}
+   <p class="muted" style="font-size:13px">Henos only has some chapters so far, so a lesson may cover more chapters than you see here.</p>`);}
 function renderBuild(k,l){if(l!==undefined)LBL=l&&MAN[l]?l:null;LB=k;const {b,c}=PCK(k),st=LST(k),n=vcount(b,c),ver=verOf(b),items=lbItems(k);
   const srcs=LBL?[LBL]:[...new Set((MS[k]||[]).map(x=>x.s))];const g=LBL&&groupOf(LBL),chs=LBL?lessonChs(LBL):[];
   const byAt={};items.forEach(x=>{(byAt[x._at]=byAt[x._at]||[]).push(x);});
@@ -272,7 +272,7 @@ h1{font-size:28px;margin:0}.sub{font-family:Arial,sans-serif;color:#9c7212;lette
 .pi{border-top:1px solid #ddd6c8;padding:10px 0;break-inside:avoid}.pk{font-family:Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#14305a}
 .pi p{font-size:16px;line-height:1.5;margin:6px 0}.man .ph{font-weight:bold}.pu{font-family:Arial,sans-serif;font-size:10px!important;color:#888}.pv{background:#f7f3ea;padding:6px 12px;border-radius:6px;margin:6px 0}.pv p{margin:6px 0;font-size:15px}
 .ft{font-family:Arial,sans-serif;font-size:10px;color:#888;margin-top:24px}</style></head><body><h1>${esc(T)}</h1><div class="sub">${esc(chapLabel(b,c))}</div>${rows}
-<p class="ft">Made with Joined. Not an official publication of The Church of Jesus Christ of Latter-day Saints.</p></body></html>`;}
+<p class="ft">Made with Henos. Not an official publication of The Church of Jesus Christ of Latter-day Saints.</p></body></html>`;}
 const fileBase=k=>lessonTitle(k).replace(/[\\/:*?"<>|]/g,"").slice(0,90);
 async function doOut(kind){const k=LB;const say=t=>{const m=$("#lbmsg");if(m)m.textContent=t;};
   try{if(kind==="print"){const r=await saveFile(fileBase(k)+".html",new Blob([printHTML(k)],{type:"text/html"}));
