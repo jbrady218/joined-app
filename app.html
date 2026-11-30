@@ -10238,8 +10238,11 @@ function hqFit(){const t=$("#hq");if(!t)return;t.style.height="auto";const cs=ge
 window.addEventListener("resize",()=>{if(!$("#hsearch").hidden)hqFit();});
 function toggleSearch(force){const el=$("#hsearch");const show=force!==undefined?force:el.hidden;el.hidden=!show;document.body.classList.toggle("sheet-open",show);if(show){const q=$("#hq");q.value="";hqFit();$("#hres").innerHTML=askIntro();$("#hres").hidden=false;q.focus();}}
 document.addEventListener("input",e=>{if(e.target.id==="wq"){WD.q=e.target.value;WD.n=60;$("#wlist").innerHTML=wdList();return;}
-  if(e.target.id==="hq"){hqFit();const h=e.target.value.trim()?doSearch(e.target.value):askIntro();$("#hres").innerHTML=h;$("#hres").hidden=!h;}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#hsearch").hidden)toggleSearch(false);if(e.key==="Enter"&&e.target.id==="hq"&&!e.shiftKey){e.preventDefault();e.target.blur();if(!parseRef(e.target.value)&&e.target.value.trim().split(/\s+/).length>=3)askAI(e.target.value);}});
+  if(e.target.id==="hq"){if(/[\r\n]/.test(e.target.value)){e.target.value=e.target.value.replace(/[\r\n]+/g," ").trim();hqFit();hqSubmit(e.target);return;}hqFit();const h=e.target.value.trim()?doSearch(e.target.value):askIntro();$("#hres").innerHTML=h;$("#hres").hidden=!h;}});
+// The keyboard's search key submits instead of adding a new line (iOS can skip keydown, so beforeinput and input catch it too)
+function hqSubmit(t){t.blur();if(!parseRef(t.value)&&t.value.trim().split(/\s+/).length>=3)askAI(t.value);}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#hsearch").hidden)toggleSearch(false);if((e.key==="Enter"||e.keyCode===13)&&e.target.id==="hq"&&!e.shiftKey){e.preventDefault();hqSubmit(e.target);}});
+document.addEventListener("beforeinput",e=>{if(e.target.id==="hq"&&(e.inputType==="insertLineBreak"||e.inputType==="insertParagraph")){e.preventDefault();hqSubmit(e.target);}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-try],[data-search]");
   if(e.target.closest("[data-seek]")){const v=$("#hq").value;if(v.trim().length>=3)askAI(v);else{$("#hq").placeholder="Describe what you're looking for";$("#hq").focus();}return;}
   const ax=e.target.closest("[data-askex]");if(ax){$("#hq").value=ax.dataset.askex;hqFit();askAI(ax.dataset.askex);return;}
