@@ -2,7 +2,10 @@
 # Run by hand from the Actions tab. Uses the same FIREBASE_SERVICE_ACCOUNT secret as the deploy.
 # Anything that looks like an API key is hidden in the output (this repository is public).
 name: Show Seek logs
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      days: {description: "How many days back", default: "1"}
 jobs:
   logs:
     runs-on: ubuntu-latest
@@ -11,4 +14,4 @@ jobs:
         with: {credentials_json: "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}"}
       - name: Recent askSearch log lines
         run: |
-          gcloud logging read 'resource.labels.service_name="asksearch"' --project joined-3adda --limit 25 --freshness 1d --format 'value(timestamp,severity,textPayload,httpRequest.status)' 2>&1 | sed -E 's/sk-[A-Za-z0-9_-]+/[key]/g; s/[A-Za-z0-9_-]{40,}/[hidden]/g' || true
+          gcloud logging read 'resource.labels.service_name="asksearch"' --project joined-3adda --limit 200 --freshness ${{ inputs.days || '1' }}d --format 'value(timestamp,severity,textPayload,httpRequest.status)' 2>&1 | sed -E 's/sk-[A-Za-z0-9_-]+/[key]/g; s/[A-Za-z0-9_-]{40,}/[hidden]/g' || true
