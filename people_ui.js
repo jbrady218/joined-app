@@ -34,7 +34,7 @@ function renderPeople(){const ch=(v,l)=>`<button class="scr-tab" data-pgroup="${
   $("#reader").innerHTML=`<div class="home4 wdh"><a class="back" href="#vol-dc">← Doctrine and Covenants</a><h1 class="h4-h study-h">People of the Doctrine and Covenants</h1>
   <p class="hlede">Everyone the revelations name: what they did, where they are buried, and family who later served in Church leadership. Tap a person to see their life and every section that names them.</p>
   <div class="search wd-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pq" type="search" value="${esc(PG.q)}" placeholder="Search a name, a place or a family member" autocomplete="off" aria-label="Search people"></div>
-  <div class="scr-tabs wd-langs pg-groups" role="tablist" aria-label="Group">${ch("all","All")}${PG_GROUPS.map(([g,n])=>ch(g,n)).join("")}</div>
+  <div class="scr-tabs wd-langs pg-groups" role="tablist" aria-label="Group">${ch("all","All")}${PG_GROUPS.filter(([g])=>Object.values(LIVES).some(L=>L.group===g)).map(([g,n])=>ch(g,n)).join("")}</div>
   <div id="plist" class="wd-list">${pgList()}</div></div>`;}
 // Open a person's card on the Life tab, in the D&C section where they first appear
 async function goLife(k){TAB.term="Life";await ensureText("dc");const s=dcSecsFor(k)[0];
