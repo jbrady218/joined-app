@@ -4,6 +4,7 @@ b64=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 body='''
 <header class="top"><div class="top-in">
   <button class="brand" data-home aria-label="Henos home"><img class="brand-ico" src="__ICON__" alt=""><span class="bn">Henos</span><small>Prototype</small></button>
+  <button class="tabbtn" id="tabbtn" data-tabnew aria-label="Open a new tab" title="New tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="13" height="13" rx="2"/><path d="M8 7V5.5a2 2 0 0 1 2-2h8.5a2 2 0 0 1 2 2V14a2 2 0 0 1-2 2H16.5"/></svg></button>
   <div class="seg read-only" id="chapseg" role="group" aria-label="Chapter"></div>
   <div class="seg read-only bible-only" role="group" aria-label="Translation"><button data-mode="kjv">KJV</button><button data-mode="web">Modern</button><button data-mode="both">Both</button></div>
 </div>

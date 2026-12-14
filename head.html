@@ -816,4 +816,17 @@ details.vbook[open]>summary em{white-space:normal}
 .lf-facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.lf-facts dt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:2px}.lf-facts dd{margin:0}
 .lf-fams{display:flex;flex-direction:column;gap:8px}.lf-fam{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--logo-gold);border-radius:10px;background:var(--surface);color:var(--fg);width:100%}.lf-fam span{font-size:13.5px;color:var(--muted)}.lf-go:hover{background:var(--accent-soft)}
 .pg-groups{flex-wrap:wrap}.pg-card .wd-in{white-space:normal}
+/* reading tabs */
+.tabbtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--fg);padding:0;cursor:pointer;flex:0 0 auto}
+.tabbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.tabstrip{max-width:1180px;margin:8px auto 0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabstrip::-webkit-scrollbar{display:none}
+.tabs-in{display:flex;gap:6px;align-items:center;padding-bottom:2px}
+.rtab{display:inline-flex;align-items:center;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:var(--surface);overflow:hidden}
+.rtab-go{border:0;background:transparent;color:var(--muted);font:500 13.5px/1 var(--sans);padding:9px 4px 9px 14px;cursor:pointer;white-space:nowrap}
+.rtab-x{border:0;background:transparent;color:var(--muted);font-size:17px;line-height:1;padding:7px 11px 7px 6px;cursor:pointer}
+.rtab.on{background:var(--accent);border-color:var(--accent)}
+.rtab.on .rtab-go,.rtab.on .rtab-x{color:var(--accent-ink);font-weight:600}
+.rtab-new{flex:0 0 auto;border:1px dashed var(--line);border-radius:999px;background:transparent;color:var(--fg);font-size:18px;line-height:1;width:36px;height:34px;cursor:pointer}
+@media print{.tabstrip,.tabbtn{display:none}}
 </style>

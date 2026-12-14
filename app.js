@@ -804,6 +804,33 @@ function goChapter(dir){const L=BOOKS[bk].chs,n=L[L.indexOf(ch)+dir];
   SWIPE_DIR=dir;location.hash=hashFor(bk,n);}
 var SWIPE_DIR=0;
 
+// Reading tabs: keep several places open and switch between them (for teaching)
+const TABS_KEY=KEY+"-tabs";let TABS=[],TABI=0,TAB_Y=null;
+try{const t=JSON.parse(localStorage.getItem(TABS_KEY)||"null");if(t&&Array.isArray(t.l)&&t.l.length){TABS=t.l.filter(x=>x&&typeof x.h==="string");TABI=Math.min(Math.max(0,t.i|0),TABS.length-1);}}catch(e){}
+if(!TABS.length){TABS=[{h:location.hash||"#home",y:0}];TABI=0;}
+else if(location.hash&&location.hash!==TABS[TABI].h&&!/^#import=/.test(location.hash)){TABS.push({h:location.hash,y:0});TABI=TABS.length-1;}
+else if(!location.hash&&TABS[TABI].h&&TABS[TABI].h!=="#home")history.replaceState(null,"",TABS[TABI].h);
+function saveTabs(){try{localStorage.setItem(TABS_KEY,JSON.stringify({l:TABS,i:TABI}));}catch(e){}}
+function tabLabel(h){const m=(h||"").match(/^#([a-z0-9]+)-(\d+)$/);if(m&&BOOKS[m[1]])return bname(m[1])+" "+m[2];
+  const v=(h||"").match(/^#vol-(\w+)$/);if(v)return "Scriptures";if(/^#build/.test(h||""))return "Lesson";
+  return ({"#family":"Family","#study":"Study","#words":"Words","#people":"People","#scriptures":"Scriptures","#books":"Books","#topics":"Topics","#prepare":"Prepare"})[h]||"Home";}
+function renderTabs(){const top=$("header.top");if(!top)return;let el=$("#tabstrip");
+  if(!el){el=document.createElement("div");el.id="tabstrip";el.className="tabstrip";el.setAttribute("role","tablist");el.setAttribute("aria-label","Open tabs");top.appendChild(el);}
+  const tb=$("#tabbtn");if(tb){tb.setAttribute("aria-label",TABS.length>1?`${TABS.length} tabs open. Open a new tab`:"Open a new tab");}
+  document.body.classList.toggle("has-tabs",TABS.length>1);el.hidden=TABS.length<2;if(el.hidden){el.innerHTML="";return;}
+  el.innerHTML=`<div class="tabs-in">${TABS.map((t,i)=>`<div class="rtab${i===TABI?" on":""}"><button class="rtab-go" role="tab" aria-selected="${i===TABI}" data-tabgo="${i}">${esc(tabLabel(t.h))}</button><button class="rtab-x" data-tabx="${i}" aria-label="Close ${esc(tabLabel(t.h))}">×</button></div>`).join("")}<button class="rtab-new" data-tabnew aria-label="New tab">+</button></div>`;
+  const on=el.querySelector(".rtab.on");if(on&&on.scrollIntoView)on.scrollIntoView({block:"nearest",inline:"nearest"});}
+function goTab(i){if(i<0||i>=TABS.length)return;if(i!==TABI)TABS[TABI].y=window.scrollY;TABI=i;saveTabs();const h=TABS[i].h||"#home";
+  if(location.hash===h||(!location.hash&&h==="#home")){renderTabs();window.scrollTo(0,TABS[i].y||0);}else{TAB_Y=TABS[i].y||0;location.hash=h;}}
+function newTab(){TABS[TABI].y=window.scrollY;TABS.splice(TABI+1,0,{h:location.hash||"#home",y:window.scrollY});TABI++;saveTabs();renderTabs();toast("New tab opened. Go anywhere; your other tab stays where you left it.");}
+function closeTab(i){if(TABS.length<2)return;const wasOn=i===TABI;TABS.splice(i,1);if(i<TABI||(wasOn&&TABI>=TABS.length))TABI--;saveTabs();TABI=Math.max(0,TABI);saveTabs();if(wasOn){const t=TABS[TABI],h=t.h||"#home";if(location.hash!==h){TAB_Y=t.y||0;location.hash=h;}else{renderTabs();window.scrollTo(0,t.y||0);}}else renderTabs();}
+window.addEventListener("hashchange",()=>{if(/^#import=/.test(location.hash))return;TABS[TABI].h=location.hash||"#home";saveTabs();renderTabs();
+  if(TAB_Y!==null){const y=TAB_Y;TAB_Y=null;requestAnimationFrame(()=>window.scrollTo(0,y));}});
+document.addEventListener("click",e=>{const g=e.target.closest("[data-tabgo]");if(g){goTab(+g.dataset.tabgo);return;}
+  const x=e.target.closest("[data-tabx]");if(x){closeTab(+x.dataset.tabx);return;}
+  if(e.target.closest("[data-tabnew]")){newTab();return;}});
+renderTabs();
+
 registerImports();
 if(!takeSharedLink())0;
 route();
