@@ -320,14 +320,15 @@ function renderPrepare(){
       <a class="tool tool-go" href="#build"><span class="tool-ico" aria-hidden="true">${ICO.lesson}</span><div><strong>Lesson builder</strong><p>Open a chapter with the Come, Follow Me and seminary sections placed right next to the verses they cover. Add your own questions, quotes and activities, then make slides or a printout.</p><span class="tool-cta">Start a lesson →</span></div></a>
     </div></section>${homeFoot()}</div>`;}
 function route(){let h=location.hash;if(/^#import=/.test(h)){takeSharedLink();return;}const old=h.match(/^#daniel-(\d+)$/);if(old)h="#dan-"+old[1];
-  const m=h.match(/^#([a-z0-9]+)-(\d+)$/);
-  if(m&&BOOKS[m[1]]&&BOOKS[m[1]].chs.includes(+m[2])){view="read";const nb=m[1],n=+m[2];
+  const m=h.match(/^#([a-z0-9]+)-(\d+)$/),rv=h.match(/^#(talk|v|sheet)~(.+)$/);
+  if(rv){view="ref";REFH=[rv[1],decodeURIComponent(rv[2])];}
+  else if(m&&BOOKS[m[1]]&&BOOKS[m[1]].chs.includes(+m[2])){view="read";const nb=m[1],n=+m[2];
     if(nb!==bk||n!==ch){const keep=panelView.type==="notes"||panelView.type==="library"||(panelView.type==="verse"&&PR(panelView.ref)&&PR(panelView.ref).b===nb&&PR(panelView.ref).c===n);bk=nb;ch=n;if(!keep)panelView={type:"guide"};}
     LAST=CK(bk,ch);try{localStorage.setItem(KEY+"-last",LAST);}catch(e){}}
   else{const vm=h.match(/^#vol-(\w+)$/),bm=h.match(/^#build-([a-z0-9]+)-(\d+)(?:~(\w+))?$/),gm=h.match(/^#build~([\w-]+)$/);view=vm?"volume":bm&&BOOKS[bm[1]]&&BOOKS[bm[1]].chs.includes(+bm[2])?"build":h==="#build"?"buildpick":gm?"buildgroup":h==="#family"?"family":h==="#study"?"study":h==="#words"?"words":h==="#people"?"people":h==="#scriptures"?"scriptures":h==="#books"?"books":h==="#topics"?"topics":h==="#prepare"?"prepare":"home";if(vm)volId=vm[1];if(view==="build"){buildKey=CK(bm[1],+bm[2]);buildLesson=bm[3]||null;}if(gm)buildGroup=gm[1];else LB=null;}
   if(PENDING&&view==="read"){panelView=PENDING;PENDING=null;}
   document.body.classList.toggle("on-home",view!=="read");renderTop();
-  if(view!=="read"){({home:renderHome,words:renderWords,people:renderPeople,scriptures:renderScriptures,study:renderStudy,family:()=>{FAM_OFF=0;renderFamily();},books:renderBooks,topics:renderTopics,prepare:renderPrepare,volume:()=>renderVolume(volId),buildpick:renderBuildPick,buildgroup:()=>renderBuildGroup(buildGroup),build:()=>{LADD=null;LEDIT=null;renderBuild(buildKey,buildLesson);}})[view]();$("#panel").classList.remove("open");}
+  if(view!=="read"){({home:renderHome,words:renderWords,people:renderPeople,scriptures:renderScriptures,study:renderStudy,family:()=>{FAM_OFF=0;renderFamily();},books:renderBooks,topics:renderTopics,prepare:renderPrepare,volume:()=>renderVolume(volId),buildpick:renderBuildPick,buildgroup:()=>renderBuildGroup(buildGroup),build:()=>{LADD=null;LEDIT=null;renderBuild(buildKey,buildLesson);},ref:renderRef})[view]();$("#panel").classList.remove("open");}
   else if(!TEXTS[bk]){$("#panel").classList.remove("open");$("#reader").innerHTML=`<div class="page"><p class="muted" style="padding:48px 0;text-align:center">Loading ${esc(bname(bk))}…</p></div>`;
     const want=bk;ensureText(bk).then(ok=>{if(view!=="read"||bk!==want)return;if(ok)route();else $("#reader").innerHTML=`<div class="page"><p class="muted" style="padding:48px 0;text-align:center">Couldn’t load ${esc(bname(bk))}. Check your connection and try again.</p></div>`;});}
   else{renderReader();renderPanel();}
@@ -425,7 +426,7 @@ const TR=r=>{const m=r.match(/^(\w+)\.(\d+)(?::(\d+)(?:-(\d+))?)?$/);return m?{b
 const talksForVerse=ref=>{const p=PR(ref);return TALKS.filter(x=>x.refs.some(r=>{const t=TR(r);return t&&t.a&&t.b===p.b&&t.c===p.c&&p.v>=t.a&&p.v<=t.z&&t.z-t.a<=3;}));};
 const talksForChapter=(b,c)=>TALKS.filter(x=>x.refs.some(r=>{const t=TR(r);return t&&t.b===b&&t.c===c;}));
 const fmtTR=r=>{const t=TR(r);return `${bname(t.b)} ${t.c}${t.a?":"+t.a+(t.z!==t.a?"–"+t.z:""):""}`;};
-const talkCard=(x,showRefs)=>`<a class="talk" href="${x.u}" target="_blank" rel="noopener"><strong>${esc(x.t)}</strong><span>${esc(x.sp)}, ${esc(x.role)} · ${esc(x.d)}</span>${showRefs?`<span class="trefs">Cites ${x.refs.map(fmtTR).join(", ")}</span>`:""}</a>`;
+const talkCard=(x,showRefs)=>`<div class="talkw"><a class="talk" href="${x.u}" target="_blank" rel="noopener"><strong>${esc(x.t)}</strong><span>${esc(x.sp)}, ${esc(x.role)} · ${esc(x.d)}</span>${showRefs?`<span class="trefs">Cites ${x.refs.map(fmtTR).join(", ")}</span>`:""}</a><div class="rf-acts"><button class="rf-a" data-opentab="#talk~${talkSlug(x)}">Open in tab</button><button class="rf-a" data-sheetadd="t:${talkSlug(x)}">+ Reference sheet</button></div></div>`;
 const talkLinks=label=>`<div class="links" style="margin-top:12px"><a href="https://scriptures.byu.edu/" target="_blank" rel="noopener">More talks: BYU Scripture Citation Index ↗</a><a href="${GL+encodeURIComponent('"'+label+'"')}" target="_blank" rel="noopener">Search Church content for “${esc(label)}” ↗</a></div><p class="muted" style="font-size:12px;margin-top:8px">Talks from 1996 to today by the First Presidency, the Twelve, and the Relief Society, Young Women and Primary General Presidencies, checked by hand. They open on the Church's website or in Gospel Library.</p>`;
 // Videos from the Church's own YouTube channels, tied to the verses each one shows. Checked by channel name.
 const YT="https://www.youtube.com/watch?v=";
@@ -558,7 +559,7 @@ function renderPanel(){if(view==="books"){renderBooks();return;}
     const p=PR(P.ref),c=p.c,v=p.v,B=BOOKS[p.b];const cur=S.hl[P.ref]||"";const q=encodeURIComponent(refLabel(P.ref));
     const T=talksForVerse(P.ref),TC=talksForChapter(p.b,c),L=libRefs(P.ref),nN=notesFor({type:"verse",ref:P.ref}).length;
     h=`<div class="p-head"><h2 class="p-title">${esc(refLabel(P.ref))}</h2><button class="btn p-close" data-close>Close</button></div>
-    <div class="row" style="margin:4px 0 2px"><a class="gl" href="${glUrl(p.b,c,v)}" target="_blank" rel="noopener">Open in Gospel Library ↗</a></div>`+tabs("verse",[
+    <div class="row" style="margin:4px 0 2px"><a class="gl" href="${glUrl(p.b,c,v)}" target="_blank" rel="noopener">Open in Gospel Library ↗</a></div><div class="rf-acts" style="margin:6px 0 4px"><button class="rf-a" data-opentab="#v~${P.ref}">Open verse in tab</button><button class="rf-a" data-sheetadd="v:${P.ref}">+ Reference sheet</button></div>`+tabs("verse",[
       ["Notes",`Notes${nN?` <span class="tc">${nN}</span>`:""}`,`<div class="sec"><h3>Highlight the whole verse</h3><div class="row">${HLC.map(([k,n])=>`<button class="sw ${k}" data-hl="${k}" aria-pressed="${cur===k}" aria-label="${n}" title="${n}"></button>`).join("")}<button class="sw none" data-hl="">Clear</button></div><p class="muted" style="font-size:12px;margin:6px 0 0">To highlight just a few words, select them in the text.</p></div>
         <div class="sec"><h3>My notes and links</h3>${notesFor({type:"verse",ref:P.ref}).map(n=>noteHTML(n)).join("")}${noteForm()}</div>`],
       ["Talks",`Talks${T.length?` <span class="tc">${T.length}</span>`:""}`,`<div class="sec">${T.length?`<h3>Talks that cite this verse</h3>${T.map(x=>talkCard(x,true)).join("")}`:`<p class="muted" style="font-size:13px">No talks in this list cite ${esc(refLabel(P.ref))} directly.</p>`}
@@ -804,6 +805,86 @@ function goChapter(dir){const L=BOOKS[bk].chs,n=L[L.indexOf(ch)+dir];
   SWIPE_DIR=dir;location.hash=hashFor(bk,n);}
 var SWIPE_DIR=0;
 
+// Reference tabs: a talk, a few verses, or a reference sheet that mixes both
+let REFH=null;const SHEETS_KEY=KEY+"-sheets";let SHEETS={},LAST_SHEET=null,RQ="";
+try{const o=JSON.parse(localStorage.getItem(SHEETS_KEY)||"null");if(o&&o.s){SHEETS=o.s;LAST_SHEET=o.last||null;}}catch(e){}
+function saveSheets(){try{localStorage.setItem(SHEETS_KEY,JSON.stringify({s:SHEETS,last:LAST_SHEET}));}catch(e){}}
+function talkSlug(x){return x.u.slice(GC.length).split("?")[0].replace(/\//g,"-");}
+const talkBySlug=sl=>TALKS.find(x=>talkSlug(x)===sl);
+// verse ref "mat.5:14-16" -> list of single refs (only once the book text is loaded)
+function rangeRefs(r){const t=TR(r);if(!t||!t.a||!TEXTS[t.b])return [];const V=TEXTS[t.b].kjv?"kjv":Object.keys(TEXTS[t.b])[0],n=(TEXTS[t.b][V][t.c]||[]).length;const out=[];for(let v=t.a;v<=Math.min(t.z,n);v++)out.push(`${t.b}.${t.c}:${v}`);return out;}
+const refOK=r=>{const t=TR(r);return !!(t&&BOOKS[t.b]&&BOOKS[t.b].chs.includes(t.c));};
+const shortRef=r=>{const t=TR(r);return t&&BOOKS[t.b]?fmtTR(r):r;};
+function refTabLabel(h){const m=(h||"").match(/^#(talk|v|sheet)~(.+)$/);if(!m)return null;const k=decodeURIComponent(m[2]);
+  if(m[1]==="talk"){const x=talkBySlug(k);return x?(x.t.length>24?x.t.slice(0,22)+"…":x.t):"Talk";}
+  if(m[1]==="v")return refOK(k)?shortRef(k):"Verses";return SHEETS[k]?SHEETS[k].n:"Reference sheet";}
+function verseBlock(r){const rs=rangeRefs(r),v2=mode==="web"?"web":mode==="both"?"both":"kjv";
+  return rs.map(x=>{const p=PR(x),B=BOOKS[p.b];const tx=B.bible&&v2==="both"?`<span class="ver">KJV</span> ${esc(vtext(x,"kjv"))}<br><span class="ver">WEB</span> ${esc(vtext(x,"web"))}`:esc(vtext(x,B.bible&&v2==="web"?"web":"kjv"));
+    return `<p class="rf-v"><b class="rf-vn">${p.v}</b>${tx}</p>`;}).join("");}
+const refHead=(r,extra)=>`<div class="rf-rh"><a class="rf-title" href="${hashFor(TR(r).b,TR(r).c)}">${esc(shortRef(r))}</a>${extra||""}</div>`;
+function talkRefs(x){return x.refs.filter(refOK).map(r=>{const t=TR(r);return t.a?`<div class="rf-item">${refHead(r)}${verseBlock(r)}</div>`:`<div class="rf-item">${refHead(r,`<span class="muted rf-sm">whole ${unit(t.b).toLowerCase()}</span>`)}</div>`;}).join("");}
+function talkHead(x){return `<p class="eyebrow">General Conference talk</p><h1 class="h4-h study-h">${esc(x.t)}</h1><p class="hlede">${esc(x.sp)}, ${esc(x.role)} · ${esc(x.d)}</p>`;}
+function booksIn(refs){return [...new Set(refs.map(r=>(TR(r)||{}).b).filter(b=>b&&BOOKS[b]))];}
+function renderRef(){if(!REFH){renderHome();return;}const [k,id]=REFH,want=location.hash;let h="",books=[];
+  if(k==="talk"){const x=talkBySlug(id);if(!x)h=`<p class="muted">That talk isn't in Henos's list.</p>`;else{books=booksIn(x.refs);
+    h=`${talkHead(x)}<div class="rf-acts big"><a class="btn rf-main" href="${x.u}" target="_blank" rel="noopener">Read the full talk ↗</a><button class="btn" data-sheetadd="t:${id}">+ Reference sheet</button></div>
+    <h2 class="rf-h2">Scriptures this talk quotes</h2>${talkRefs(x)}`;}}
+  else if(k==="v"){if(refOK(id)&&!TR(id).a){location.replace(hashFor(TR(id).b,TR(id).c));return;}if(!refOK(id))h=`<p class="muted">Couldn't read that reference.</p>`;else{const t=TR(id);books=[t.b];
+    const T=TALKS.filter(x=>x.refs.some(r=>{const q=TR(r);return q&&q.b===t.b&&q.c===t.c&&q.a&&q.a<=t.z&&q.z>=t.a;}));
+    h=`<p class="eyebrow">Scripture</p><h1 class="h4-h study-h">${esc(shortRef(id))}</h1><div class="rf-acts big"><a class="btn rf-main" href="${hashFor(t.b,t.c)}">Open the whole ${unit(t.b).toLowerCase()}</a><button class="btn" data-sheetadd="v:${id}">+ Reference sheet</button></div>
+    <div class="rf-item rf-solo">${verseBlock(id)}${vExt(t)}</div>${T.length?`<h2 class="rf-h2">Talks that quote these verses</h2>${T.map(x=>talkCard(x,false)).join("")}`:""}`;}}
+  else{const S2=SHEETS[id];if(!S2)h=`<p class="muted">This reference sheet was removed.</p>`;else{LAST_SHEET=id;saveSheets();
+    S2.items.forEach(it=>{if(it.k==="v")books.push((TR(it.r)||{}).b);else{const x=talkBySlug(it.s);if(x)books.push(...booksIn(x.refs));}});books=[...new Set(books.filter(b=>b&&BOOKS[b]))];
+    const ctl=(i)=>`<div class="rf-ctl"><button data-sheetmv="${i}:-1" aria-label="Move up" ${i?"":"disabled"}>↑</button><button data-sheetmv="${i}:1" aria-label="Move down" ${i<S2.items.length-1?"":"disabled"}>↓</button><button data-sheetrm="${i}" aria-label="Remove">×</button></div>`;
+    h=`<p class="eyebrow">Reference sheet</p><input class="rf-name" id="rfname" value="${esc(S2.n)}" aria-label="Sheet name" maxlength="40">
+    <p class="hlede">Gather the verses and talks you'll use. Add them here, or tap “+ Reference sheet” on any verse or talk.</p>
+    <div class="search wd-search rf-add"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="rfq" type="search" value="${esc(RQ)}" placeholder="Add a verse (Matt 5:14-16) or a talk title or speaker" autocomplete="off" aria-label="Add a verse or talk"></div><div id="rfsug" class="rf-sug">${refSug(RQ)}</div>
+    ${S2.items.length?S2.items.map((it,i)=>{if(it.k==="v")return `<div class="rf-item">${refHead(it.r,(TR(it.r).a?"":`<span class="muted rf-sm">whole ${unit(TR(it.r).b).toLowerCase()}</span>`)+ctl(i))}${verseBlock(it.r)}</div>`;const x=talkBySlug(it.s);if(!x)return "";
+      return `<div class="rf-item rf-talk"><div class="rf-rh"><span class="rf-tag">Talk</span>${ctl(i)}</div><a class="rf-title" href="#talk~${it.s}">${esc(x.t)}</a><p class="muted rf-sm">${esc(x.sp)} · ${esc(x.d)} · <a href="${x.u}" target="_blank" rel="noopener">Read ↗</a></p>
+        ${x.refs.filter(refOK).length?`<p class="rf-sm">Quotes ${x.refs.filter(refOK).map(r=>`<a class="chip" href="${TR(r).a?"#v~"+r:hashFor(TR(r).b,TR(r).c)}">${esc(shortRef(r))}</a>`).join(" ")}</p>`:""}</div>`;}).join(""):`<p class="muted rf-empty">Nothing here yet.</p>`}
+    <div class="rf-acts" style="margin-top:18px"><button class="btn" data-sheetdel="${id}">Delete this sheet</button></div>`;}}
+  $("#reader").innerHTML=`<div class="home4 wdh rf-page">${h}</div>`;
+  const miss=books.filter(b=>!TEXTS[b]);if(miss.length)Promise.all(miss.map(ensureText)).then(()=>{if(view==="ref"&&location.hash===want)renderRef();});}
+function vExt(t){if(!TEXTS[t.b])return "";const V=TEXTS[t.b].kjv?"kjv":Object.keys(TEXTS[t.b])[0],n=(TEXTS[t.b][V][t.c]||[]).length,R=(a,z)=>`#v~${t.b}.${t.c}:${a}`+(z>a?`-${z}`:"");
+  const B=[];if(t.a>1)B.push(`<a class="rf-a" href="${R(t.a-1,t.z)}">+ Verse ${t.a-1}</a>`);if(t.z<n)B.push(`<a class="rf-a" href="${R(t.a,t.z+1)}">+ Verse ${t.z+1}</a>`);
+  if(t.z>t.a){B.push(`<a class="rf-a" href="${R(t.a+1,t.z)}">− Verse ${t.a}</a>`);B.push(`<a class="rf-a" href="${R(t.a,t.z-1)}">− Verse ${t.z}</a>`);}
+  return B.length?`<div class="rf-acts rf-ext">${B.join("")}</div>`:"";}
+function parseRange(q){q=q.trim().replace(/[–—]/g,"-");const m=q.match(/^(.*?:\s*\d+)\s*-\s*(\d+)$/);const p=parseRef(m?m[1]:q);if(!p||!p.b||!BOOKS[p.b]||!BOOKS[p.b].chs.includes(p.c))return null;
+  if(!p.v)return `${p.b}.${p.c}`;const z=m?+m[2]:p.v;return `${p.b}.${p.c}:${p.v}`+(z>p.v?`-${z}`:"");}
+function refSug(q){q=(q||"").trim();if(q.length<2)return "";const out=[];const r=parseRange(q);
+  if(r)out.push(`<button class="rf-s" data-sheetadd="v:${r}"><b>+</b> ${esc(shortRef(r))}${TR(r).a?"":" (whole "+unit(TR(r).b).toLowerCase()+")"}</button>`);
+  const ql=q.toLowerCase();TALKS.filter(x=>x.t.toLowerCase().includes(ql)||x.sp.toLowerCase().includes(ql)).slice(0,6).forEach(x=>out.push(`<button class="rf-s" data-sheetadd="t:${talkSlug(x)}"><b>+</b> ${esc(x.t)} <span class="muted">· ${esc(x.sp)}, ${esc(x.d)}</span></button>`));
+  return out.join("")||`<p class="muted rf-sm">No match. Try a reference like “Alma 32:21” or a talk's title or speaker.</p>`;}
+function newSheet(){const id="s"+Date.now().toString(36);const n=Object.keys(SHEETS).length;SHEETS[id]={n:n?`Reference sheet ${n+1}`:"Reference sheet",items:[]};LAST_SHEET=id;saveSheets();return id;}
+function sheetOpenTab(id){return TABS.findIndex(t=>t.h==="#sheet~"+id);}
+function addToSheet(v){const [k,x]=[v.slice(0,1),v.slice(2)];const onSheet=view==="ref"&&REFH&&REFH[0]==="sheet"&&SHEETS[REFH[1]];
+  let id=onSheet?REFH[1]:(LAST_SHEET&&SHEETS[LAST_SHEET]?LAST_SHEET:newSheet());const S2=SHEETS[id];
+  const it=k==="v"?{k:"v",r:x}:{k:"t",s:x};if(S2.items.some(o=>o.k===it.k&&(o.r||o.s)===(it.r||it.s))){toast(`Already on ${S2.n}.`);return;}
+  S2.items.push(it);saveSheets();
+  if(onSheet){RQ="";renderRef();const q=$("#rfq");if(q)q.focus();return;}
+  if(sheetOpenTab(id)<0){TABS.push({h:"#sheet~"+id,y:0});saveTabs();}renderTabs();toast(`Added to ${S2.n}. It's in your tabs.`);}
+function openInTab(h){const i=TABS.findIndex(t=>t.h===h);if(i>=0){goTab(i);return;}TABS[TABI].y=window.scrollY;TABS.splice(TABI+1,0,{h,y:0});goTab(TABI+1);}
+document.addEventListener("click",e=>{const o=e.target.closest("[data-opentab]");if(o){e.preventDefault();e.stopPropagation();$("#panel").classList.remove("open");openInTab(o.dataset.opentab);return;}
+  const a=e.target.closest("[data-sheetadd]");if(a){e.preventDefault();e.stopPropagation();addToSheet(a.dataset.sheetadd);return;}
+  const mv=e.target.closest("[data-sheetmv]");if(mv&&REFH){const [i,d]=mv.dataset.sheetmv.split(":").map(Number),L=SHEETS[REFH[1]].items;if(L[i+d]){[L[i],L[i+d]]=[L[i+d],L[i]];saveSheets();renderRef();}return;}
+  const rm=e.target.closest("[data-sheetrm]");if(rm&&REFH){SHEETS[REFH[1]].items.splice(+rm.dataset.sheetrm,1);saveSheets();renderRef();return;}
+  const dl=e.target.closest("[data-sheetdel]");if(dl){const id=dl.dataset.sheetdel;if(!confirm(`Delete “${SHEETS[id].n}”?`))return;delete SHEETS[id];if(LAST_SHEET===id)LAST_SHEET=null;saveSheets();
+    const i=sheetOpenTab(id);if(i>=0&&TABS.length>1)closeTab(i);else location.hash="#home";return;}
+  const ns=e.target.closest("[data-newsheet]");if(ns){closeTabMenu();openInTab("#sheet~"+newSheet());return;}
+  const dup=e.target.closest("[data-tabdup]");if(dup){closeTabMenu();newTab();return;}},true);
+document.addEventListener("input",e=>{if(e.target.id==="rfq"){RQ=e.target.value;const sg=$("#rfsug");if(sg)sg.innerHTML=refSug(RQ);}
+  else if(e.target.id==="rfname"&&REFH&&SHEETS[REFH[1]]){SHEETS[REFH[1]].n=e.target.value.trim()||"Reference sheet";saveSheets();renderTabs();}});
+document.addEventListener("keydown",e=>{if(e.target.id==="rfq"&&e.key==="Enter"){const b=$("#rfsug .rf-s");if(b){e.preventDefault();addToSheet(b.dataset.sheetadd);}}});
+// New-tab menu: copy this page, or start a reference sheet
+function closeTabMenu(){const m=$("#tabmenu");if(m)m.remove();}
+function openTabMenu(btn){closeTabMenu();const r=btn.getBoundingClientRect(),m=document.createElement("div");m.id="tabmenu";m.className="tabmenu";m.setAttribute("role","menu");
+  const sh=Object.entries(SHEETS).filter(([id])=>sheetOpenTab(id)<0);
+  m.innerHTML=`<button role="menuitem" data-tabdup>New tab of this page</button><button role="menuitem" data-newsheet>New reference sheet</button>${sh.map(([id,o])=>`<button role="menuitem" data-opentab="#sheet~${id}">Open “${esc(o.n)}”</button>`).join("")}`;
+  m.style.top=(r.bottom+6)+"px";m.style.left=Math.max(8,Math.min(r.left,window.innerWidth-248))+"px";document.body.appendChild(m);}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tabnew]");if(t){e.preventDefault();e.stopImmediatePropagation();if($("#tabmenu"))closeTabMenu();else openTabMenu(t);return;}
+  if(!e.target.closest("#tabmenu"))closeTabMenu();else if(e.target.closest("[data-opentab]"))closeTabMenu();},true);
+window.addEventListener("scroll",()=>closeTabMenu(),{passive:true});
+
 // Reading tabs: keep several places open and switch between them (for teaching)
 const TABS_KEY=KEY+"-tabs";let TABS=[],TABI=0,TAB_Y=null;
 try{const t=JSON.parse(localStorage.getItem(TABS_KEY)||"null");if(t&&Array.isArray(t.l)&&t.l.length){TABS=t.l.filter(x=>x&&typeof x.h==="string");TABI=Math.min(Math.max(0,t.i|0),TABS.length-1);}}catch(e){}
@@ -811,7 +892,7 @@ if(!TABS.length){TABS=[{h:location.hash||"#home",y:0}];TABI=0;}
 else if(location.hash&&location.hash!==TABS[TABI].h&&!/^#import=/.test(location.hash)){TABS.push({h:location.hash,y:0});TABI=TABS.length-1;}
 else if(!location.hash&&TABS[TABI].h&&TABS[TABI].h!=="#home")history.replaceState(null,"",TABS[TABI].h);
 function saveTabs(){try{localStorage.setItem(TABS_KEY,JSON.stringify({l:TABS,i:TABI}));}catch(e){}}
-function tabLabel(h){const m=(h||"").match(/^#([a-z0-9]+)-(\d+)$/);if(m&&BOOKS[m[1]])return bname(m[1])+" "+m[2];
+function tabLabel(h){const rl=refTabLabel(h);if(rl)return rl;const m=(h||"").match(/^#([a-z0-9]+)-(\d+)$/);if(m&&BOOKS[m[1]])return bname(m[1])+" "+m[2];
   const v=(h||"").match(/^#vol-(\w+)$/);if(v)return "Scriptures";if(/^#build/.test(h||""))return "Lesson";
   return ({"#family":"Family","#study":"Study","#words":"Words","#people":"People","#scriptures":"Scriptures","#books":"Books","#topics":"Topics","#prepare":"Prepare"})[h]||"Home";}
 function renderTabs(){const top=$("header.top");if(!top)return;let el=$("#tabstrip");
@@ -822,13 +903,12 @@ function renderTabs(){const top=$("header.top");if(!top)return;let el=$("#tabstr
   const on=el.querySelector(".rtab.on");if(on&&on.scrollIntoView)on.scrollIntoView({block:"nearest",inline:"nearest"});}
 function goTab(i){if(i<0||i>=TABS.length)return;if(i!==TABI)TABS[TABI].y=window.scrollY;TABI=i;saveTabs();const h=TABS[i].h||"#home";
   if(location.hash===h||(!location.hash&&h==="#home")){renderTabs();window.scrollTo(0,TABS[i].y||0);}else{TAB_Y=TABS[i].y||0;location.hash=h;}}
-function newTab(){TABS[TABI].y=window.scrollY;TABS.splice(TABI+1,0,{h:location.hash||"#home",y:window.scrollY});TABI++;saveTabs();renderTabs();toast("New tab opened. Go anywhere; your other tab stays where you left it.");}
+function newTab(){TABS[TABI].y=window.scrollY;TABS.splice(TABI+1,0,{h:location.hash||"#home",y:window.scrollY});TABI++;saveTabs();renderTabs();toast("New tab opened. Your other tab stays where you left it.");}
 function closeTab(i){if(TABS.length<2)return;const wasOn=i===TABI;TABS.splice(i,1);if(i<TABI||(wasOn&&TABI>=TABS.length))TABI--;saveTabs();TABI=Math.max(0,TABI);saveTabs();if(wasOn){const t=TABS[TABI],h=t.h||"#home";if(location.hash!==h){TAB_Y=t.y||0;location.hash=h;}else{renderTabs();window.scrollTo(0,t.y||0);}}else renderTabs();}
 window.addEventListener("hashchange",()=>{if(/^#import=/.test(location.hash))return;TABS[TABI].h=location.hash||"#home";saveTabs();renderTabs();
   if(TAB_Y!==null){const y=TAB_Y;TAB_Y=null;requestAnimationFrame(()=>window.scrollTo(0,y));}});
 document.addEventListener("click",e=>{const g=e.target.closest("[data-tabgo]");if(g){goTab(+g.dataset.tabgo);return;}
-  const x=e.target.closest("[data-tabx]");if(x){closeTab(+x.dataset.tabx);return;}
-  if(e.target.closest("[data-tabnew]")){newTab();return;}});
+  const x=e.target.closest("[data-tabx]");if(x){closeTab(+x.dataset.tabx);return;}});
 renderTabs();
 
 registerImports();
