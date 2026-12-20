@@ -421,13 +421,23 @@ const TALKS=[
  {t:"Give Thanks in All Things",sp:"Elder Dallin H. Oaks",role:"Quorum of the Twelve",d:"April 2003",u:GC+"2003/04/give-thanks-in-all-things?lang=eng",refs:["dc.122:7"]},
  {t:"Tested, Proved, and Polished",sp:"President Henry B. Eyring",role:"First Presidency",d:"October 2020",u:GC+"2020/10/51eyring?lang=eng",refs:["dc.122:7","abr.3:25-26"]},
  {t:"We Will Prove Them Herewith",sp:"Elder David A. Bednar",role:"Quorum of the Twelve",d:"October 2020",u:GC+"2020/10/12bednar?lang=eng",refs:["abr.3:25"]}];
+// Add every General Conference talk (talks_gc.js) that cites a verse, from its footnotes. TALKS stays the hand-picked list Seek uses.
+const TALKS_ALL=TALKS.slice();
+(function(){const by={};TALKS.forEach(x=>{by[x.u.slice(GC.length).split("?")[0]]=x;});
+  (typeof GC_TALKS!=="undefined"?GC_TALKS:[]).forEach(([p,t,sp,role,refs])=>{const o=by[p];
+    if(o){refs.forEach(r=>{if(!o.refs.includes(r))o.refs.push(r);});return;}
+    const [y,m]=p.split("/");TALKS_ALL.push({t,sp,role,d:(m==="04"?"April ":"October ")+y,u:GC+p+"?lang=eng",refs});});})();
+const talkWhen=x=>x.u.slice(GC.length,GC.length+7);
 // A talk is tied to a verse only when it cites that verse or a short passage (4 verses or fewer). Whole-chapter citations show on the chapter list only.
 const TR=r=>{const m=r.match(/^(\w+)\.(\d+)(?::(\d+)(?:-(\d+))?)?$/);return m?{b:m[1],c:+m[2],a:m[3]?+m[3]:0,z:m[4]?+m[4]:(m[3]?+m[3]:0)}:null;};
-const talksForVerse=ref=>{const p=PR(ref);return TALKS.filter(x=>x.refs.some(r=>{const t=TR(r);return t&&t.a&&t.b===p.b&&t.c===p.c&&p.v>=t.a&&p.v<=t.z&&t.z-t.a<=3;}));};
-const talksForChapter=(b,c)=>TALKS.filter(x=>x.refs.some(r=>{const t=TR(r);return t&&t.b===b&&t.c===c;}));
+const talksForVerse=ref=>{const p=PR(ref);return TALKS_ALL.filter(x=>x.refs.some(r=>{const t=TR(r);return t&&t.a&&t.b===p.b&&t.c===p.c&&p.v>=t.a&&p.v<=t.z&&t.z-t.a<=3;})).sort((a,b)=>talkWhen(b).localeCompare(talkWhen(a)));};
+// Most-cited first (talks that lean on this chapter most), then newest
+const talksForChapter=(b,c)=>{const n=x=>x.refs.filter(r=>{const t=TR(r);return t&&t.b===b&&t.c===c;}).length;
+  return TALKS_ALL.map(x=>[x,n(x)]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]||talkWhen(b[0]).localeCompare(talkWhen(a[0]))).map(a=>a[0]);};
+const talkList=(T,b,c,max=12)=>T.length>max?`<div class="tlist">${T.map((x,i)=>i===max?`<button class="btn tmore" data-tmore>Show all ${T.length} talks</button><div class="tl-rest">`+talkCard(x,{b,c}):talkCard(x,{b,c})).join("")}</div></div>`:T.map(x=>talkCard(x,{b,c})).join("");
 const fmtTR=r=>{const t=TR(r);return `${bname(t.b)} ${t.c}${t.a?":"+t.a+(t.z!==t.a?"–"+t.z:""):""}`;};
-const talkCard=(x,showRefs)=>`<div class="talkw"><a class="talk" href="${x.u}" target="_blank" rel="noopener"><strong>${esc(x.t)}</strong><span>${esc(x.sp)}, ${esc(x.role)} · ${esc(x.d)}</span>${showRefs?`<span class="trefs">Cites ${x.refs.map(fmtTR).join(", ")}</span>`:""}</a><div class="rf-acts"><button class="rf-a" data-opentab="#talk~${talkSlug(x)}">Open in tab</button><button class="rf-a" data-sheetadd="t:${talkSlug(x)}">+ Reference sheet</button></div></div>`;
-const talkLinks=label=>`<div class="links" style="margin-top:12px"><a href="https://scriptures.byu.edu/" target="_blank" rel="noopener">More talks: BYU Scripture Citation Index ↗</a><a href="${GL+encodeURIComponent('"'+label+'"')}" target="_blank" rel="noopener">Search Church content for “${esc(label)}” ↗</a></div><p class="muted" style="font-size:12px;margin-top:8px">Talks from 1996 to today by the First Presidency, the Twelve, and the Relief Society, Young Women and Primary General Presidencies, checked by hand. They open on the Church's website or in Gospel Library.</p>`;
+const talkCard=(x,showRefs)=>`<div class="talkw"><a class="talk" href="${x.u}" target="_blank" rel="noopener"><strong>${esc(x.t)}</strong><span>${esc(x.sp)}${x.role?", "+esc(x.role):""} · ${esc(x.d)}</span>${showRefs?`<span class="trefs">Cites ${x.refs.filter(r=>{const t=TR(r);return t&&BOOKS[t.b]&&(showRefs===true||(t.b===showRefs.b&&t.c===showRefs.c));}).map(fmtTR).join(", ")}</span>`:""}</a><div class="rf-acts"><button class="rf-a" data-opentab="#talk~${talkSlug(x)}">Open in tab</button><button class="rf-a" data-sheetadd="t:${talkSlug(x)}">+ Reference sheet</button></div></div>`;
+const talkLinks=label=>`<div class="links" style="margin-top:12px"><a href="https://scriptures.byu.edu/" target="_blank" rel="noopener">More talks: BYU Scripture Citation Index ↗</a><a href="${GL+encodeURIComponent('"'+label+'"')}" target="_blank" rel="noopener">Search Church content for “${esc(label)}” ↗</a></div><p class="muted" style="font-size:12px;margin-top:8px">General Conference talks from 1996 to today, any speaker. Each is listed because its footnotes cite these verses. They open on the Church's website or in Gospel Library.</p>`;
 // Videos from the Church's own YouTube channels, tied to the verses each one shows. Checked by channel name.
 const YT="https://www.youtube.com/watch?v=";
 const VIDEOS=[
@@ -538,7 +548,7 @@ function renderPanel(){if(view==="books"){renderBooks();return;}
         <div class="sec"><div class="links"><a href="${glUrl(bk,ch)}" target="_blank" rel="noopener">Read ${esc(chapLabel(bk,ch))} in Gospel Library ↗</a></div></div>`],
       ...(CH_MAPS[CK(bk,ch)]?[["Map","Map",`<div class="sec">${mapSVG(CH_MAPS[CK(bk,ch)])}</div>`]]:[]),
       ["People","People",`<div class="sec"><p class="muted" style="font-size:13px">People, places and words in this chapter.</p><div class="row">${names.map(k=>`<button class="chip" data-term="${k}">${esc(TERMS[k].name)}</button>`).join("")}</div></div>`],
-      ["Talks",`Talks <span class="tc">${T.length}</span>`,`<div class="sec">${T.map(x=>talkCard(x,true)).join("")||`<p class="muted">No talks listed yet.</p>`}${talkLinks(chapLabel(bk,ch))}</div>`]]);
+      ["Talks",`Talks <span class="tc">${T.length}</span>`,`<div class="sec">${T.length?`<h3>Quotes this ${esc(unit(bk).toLowerCase())}</h3>`+talkList(T,bk,ch):`<p class="muted">No talks listed yet.</p>`}${talkLinks(chapLabel(bk,ch))}</div>`]]);
   } else if(P.type==="term"){
     const t=TERMS[P.key];const occ=[];t.books.forEach(b=>TEXTS[b]&&BOOKS[b].chs.forEach(c=>{const vs=TEXTS[b][Object.keys(TEXTS[b])[0]][c];vs.forEach((v,vi)=>{if(termsAt(b,c,vi+1,v).includes(P.key))occ.push(MR(b,c,vi+1));});}));
     const nN=notesFor({type:"term",key:P.key}).length;
@@ -562,7 +572,7 @@ function renderPanel(){if(view==="books"){renderBooks();return;}
     <div class="row" style="margin:4px 0 2px"><a class="gl" href="${glUrl(p.b,c,v)}" target="_blank" rel="noopener">Open in Gospel Library ↗</a></div><div class="rf-acts" style="margin:6px 0 4px"><button class="rf-a" data-opentab="#v~${P.ref}">Open verse in tab</button><button class="rf-a" data-sheetadd="v:${P.ref}">+ Reference sheet</button></div>`+tabs("verse",[
       ["Notes",`Notes${nN?` <span class="tc">${nN}</span>`:""}`,`<div class="sec"><h3>Highlight the whole verse</h3><div class="row">${HLC.map(([k,n])=>`<button class="sw ${k}" data-hl="${k}" aria-pressed="${cur===k}" aria-label="${n}" title="${n}"></button>`).join("")}<button class="sw none" data-hl="">Clear</button></div><p class="muted" style="font-size:12px;margin:6px 0 0">To highlight just a few words, select them in the text.</p></div>
         <div class="sec"><h3>My notes and links</h3>${notesFor({type:"verse",ref:P.ref}).map(n=>noteHTML(n)).join("")}${noteForm()}</div>`],
-      ["Talks",`Talks${T.length?` <span class="tc">${T.length}</span>`:""}`,`<div class="sec">${T.length?`<h3>Talks that cite this verse</h3>${T.map(x=>talkCard(x,true)).join("")}`:`<p class="muted" style="font-size:13px">No talks in this list cite ${esc(refLabel(P.ref))} directly.</p>`}
+      ["Talks",`Talks${T.length?` <span class="tc">${T.length}</span>`:""}`,`<div class="sec">${T.length?`<h3>Talks that cite this verse</h3>${talkList(T,p.b,c)}`:`<p class="muted" style="font-size:13px">No talks in this list cite ${esc(refLabel(P.ref))} directly.</p>`}
         ${TC.length?`<button class="btn" data-history-talks style="margin-top:8px">All talks on ${esc(chapLabel(p.b,c))} (${TC.length})</button>`:""}${talkLinks(refLabel(P.ref))}</div>`],
       ...(B.bible?[["Compare","Compare",`<div class="sec"><div class="cmp"><b>KJV</b>${esc(vtext(P.ref,"kjv"))}</div><div class="cmp"><b>WEB · modern English</b>${esc(vtext(P.ref,"web"))}</div>
         ${B.nephi&&B.nephi[c]?`<a class="talk" href="https://www.churchofjesuschrist.org/study/scriptures/bofm/3-ne/${B.nephi[c]}?lang=eng" target="_blank" rel="noopener"><strong>Compare with 3 Nephi ${B.nephi[c]}</strong><span>The risen Savior taught this sermon again at the temple in Bountiful, with some meaningful differences.</span></a>`:""}
@@ -810,7 +820,7 @@ let REFH=null;const SHEETS_KEY=KEY+"-sheets";let SHEETS={},LAST_SHEET=null,RQ=""
 try{const o=JSON.parse(localStorage.getItem(SHEETS_KEY)||"null");if(o&&o.s){SHEETS=o.s;LAST_SHEET=o.last||null;}}catch(e){}
 function saveSheets(){try{localStorage.setItem(SHEETS_KEY,JSON.stringify({s:SHEETS,last:LAST_SHEET}));}catch(e){}}
 function talkSlug(x){return x.u.slice(GC.length).split("?")[0].replace(/\//g,"-");}
-const talkBySlug=sl=>TALKS.find(x=>talkSlug(x)===sl);
+const talkBySlug=sl=>TALKS_ALL.find(x=>talkSlug(x)===sl);
 // verse ref "mat.5:14-16" -> list of single refs (only once the book text is loaded)
 function rangeRefs(r){const t=TR(r);if(!t||!t.a||!TEXTS[t.b])return [];const V=TEXTS[t.b].kjv?"kjv":Object.keys(TEXTS[t.b])[0],n=(TEXTS[t.b][V][t.c]||[]).length;const out=[];for(let v=t.a;v<=Math.min(t.z,n);v++)out.push(`${t.b}.${t.c}:${v}`);return out;}
 const refOK=r=>{const t=TR(r);return !!(t&&BOOKS[t.b]&&BOOKS[t.b].chs.includes(t.c));};
@@ -823,16 +833,16 @@ function verseBlock(r){const rs=rangeRefs(r),v2=mode==="web"?"web":mode==="both"
     return `<p class="rf-v"><b class="rf-vn">${p.v}</b>${tx}</p>`;}).join("");}
 const refHead=(r,extra)=>`<div class="rf-rh"><a class="rf-title" href="${hashFor(TR(r).b,TR(r).c)}">${esc(shortRef(r))}</a>${extra||""}</div>`;
 function talkRefs(x){return x.refs.filter(refOK).map(r=>{const t=TR(r);return t.a?`<div class="rf-item">${refHead(r)}${verseBlock(r)}</div>`:`<div class="rf-item">${refHead(r,`<span class="muted rf-sm">whole ${unit(t.b).toLowerCase()}</span>`)}</div>`;}).join("");}
-function talkHead(x){return `<p class="eyebrow">General Conference talk</p><h1 class="h4-h study-h">${esc(x.t)}</h1><p class="hlede">${esc(x.sp)}, ${esc(x.role)} · ${esc(x.d)}</p>`;}
+function talkHead(x){return `<p class="eyebrow">General Conference talk</p><h1 class="h4-h study-h">${esc(x.t)}</h1><p class="hlede">${esc(x.sp)}${x.role?", "+esc(x.role):""} · ${esc(x.d)}</p>`;}
 function booksIn(refs){return [...new Set(refs.map(r=>(TR(r)||{}).b).filter(b=>b&&BOOKS[b]))];}
 function renderRef(){if(!REFH){renderHome();return;}const [k,id]=REFH,want=location.hash;let h="",books=[];
   if(k==="talk"){const x=talkBySlug(id);if(!x)h=`<p class="muted">That talk isn't in Henos's list.</p>`;else{books=booksIn(x.refs);
     h=`${talkHead(x)}<div class="rf-acts big"><a class="btn rf-main" href="${x.u}" target="_blank" rel="noopener">Read the full talk ↗</a><button class="btn" data-sheetadd="t:${id}">+ Reference sheet</button></div>
     <h2 class="rf-h2">Scriptures this talk quotes</h2>${talkRefs(x)}`;}}
   else if(k==="v"){if(refOK(id)&&!TR(id).a){location.replace(hashFor(TR(id).b,TR(id).c));return;}if(!refOK(id))h=`<p class="muted">Couldn't read that reference.</p>`;else{const t=TR(id);books=[t.b];
-    const T=TALKS.filter(x=>x.refs.some(r=>{const q=TR(r);return q&&q.b===t.b&&q.c===t.c&&q.a&&q.a<=t.z&&q.z>=t.a;}));
+    const T=TALKS_ALL.filter(x=>x.refs.some(r=>{const q=TR(r);return q&&q.b===t.b&&q.c===t.c&&q.a&&q.a<=t.z&&q.z>=t.a;})).sort((a,b)=>talkWhen(b).localeCompare(talkWhen(a)));
     h=`<p class="eyebrow">Scripture</p><h1 class="h4-h study-h">${esc(shortRef(id))}</h1><div class="rf-acts big"><a class="btn rf-main" href="${hashFor(t.b,t.c)}">Open the whole ${unit(t.b).toLowerCase()}</a><button class="btn" data-sheetadd="v:${id}">+ Reference sheet</button></div>
-    <div class="rf-item rf-solo">${verseBlock(id)}${vExt(t)}</div>${T.length?`<h2 class="rf-h2">Talks that quote these verses</h2>${T.map(x=>talkCard(x,false)).join("")}`:""}`;}}
+    <div class="rf-item rf-solo">${verseBlock(id)}${vExt(t)}</div>${T.length?`<h2 class="rf-h2">Talks that quote these verses</h2>${talkList(T,t.b,t.c,15)}`:""}`;}}
   else{const S2=SHEETS[id];if(!S2)h=`<p class="muted">This reference sheet was removed.</p>`;else{LAST_SHEET=id;saveSheets();
     S2.items.forEach(it=>{if(it.k==="v")books.push((TR(it.r)||{}).b);else{const x=talkBySlug(it.s);if(x)books.push(...booksIn(x.refs));}});books=[...new Set(books.filter(b=>b&&BOOKS[b]))];
     const ctl=(i)=>`<div class="rf-ctl"><button data-sheetmv="${i}:-1" aria-label="Move up" ${i?"":"disabled"}>↑</button><button data-sheetmv="${i}:1" aria-label="Move down" ${i<S2.items.length-1?"":"disabled"}>↓</button><button data-sheetrm="${i}" aria-label="Remove">×</button></div>`;
@@ -853,7 +863,7 @@ function parseRange(q){q=q.trim().replace(/[–—]/g,"-");const m=q.match(/^(.*
   if(!p.v)return `${p.b}.${p.c}`;const z=m?+m[2]:p.v;return `${p.b}.${p.c}:${p.v}`+(z>p.v?`-${z}`:"");}
 function refSug(q){q=(q||"").trim();if(q.length<2)return "";const out=[];const r=parseRange(q);
   if(r)out.push(`<button class="rf-s" data-sheetadd="v:${r}"><b>+</b> ${esc(shortRef(r))}${TR(r).a?"":" (whole "+unit(TR(r).b).toLowerCase()+")"}</button>`);
-  const ql=q.toLowerCase();TALKS.filter(x=>x.t.toLowerCase().includes(ql)||x.sp.toLowerCase().includes(ql)).slice(0,6).forEach(x=>out.push(`<button class="rf-s" data-sheetadd="t:${talkSlug(x)}"><b>+</b> ${esc(x.t)} <span class="muted">· ${esc(x.sp)}, ${esc(x.d)}</span></button>`));
+  const ql=q.toLowerCase();TALKS_ALL.filter(x=>x.t.toLowerCase().includes(ql)||x.sp.toLowerCase().includes(ql)).sort((a,b)=>talkWhen(b).localeCompare(talkWhen(a))).slice(0,8).forEach(x=>out.push(`<button class="rf-s" data-sheetadd="t:${talkSlug(x)}"><b>+</b> ${esc(x.t)} <span class="muted">· ${esc(x.sp)}, ${esc(x.d)}</span></button>`));
   return out.join("")||`<p class="muted rf-sm">No match. Try a reference like “Alma 32:21” or a talk's title or speaker.</p>`;}
 function newSheet(){const id="s"+Date.now().toString(36);const n=Object.keys(SHEETS).length;SHEETS[id]={n:n?`Reference sheet ${n+1}`:"Reference sheet",items:[]};LAST_SHEET=id;saveSheets();return id;}
 function sheetOpenTab(id){return TABS.findIndex(t=>t.h==="#sheet~"+id);}
@@ -872,6 +882,7 @@ document.addEventListener("click",e=>{const o=e.target.closest("[data-opentab]")
     const i=sheetOpenTab(id);if(i>=0&&TABS.length>1)closeTab(i);else location.hash="#home";return;}
   const ns=e.target.closest("[data-newsheet]");if(ns){closeTabMenu();openInTab("#sheet~"+newSheet());return;}
   const dup=e.target.closest("[data-tabdup]");if(dup){closeTabMenu();newTab();return;}},true);
+document.addEventListener("click",e=>{const m=e.target.closest("[data-tmore]");if(m){m.parentElement.classList.add("open");m.remove();}});
 document.addEventListener("input",e=>{if(e.target.id==="rfq"){RQ=e.target.value;const sg=$("#rfsug");if(sg)sg.innerHTML=refSug(RQ);}
   else if(e.target.id==="rfname"&&REFH&&SHEETS[REFH[1]]){SHEETS[REFH[1]].n=e.target.value.trim()||"Reference sheet";saveSheets();renderTabs();}});
 document.addEventListener("keydown",e=>{if(e.target.id==="rfq"&&e.key==="Enter"){const b=$("#rfsug .rf-s");if(b){e.preventDefault();addToSheet(b.dataset.sheetadd);}}});

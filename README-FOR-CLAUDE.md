@@ -37,3 +37,8 @@ John deploys with `firebase deploy --only hosting` from his Mac and does NOT wan
 - To ship a change: edit source → `python3 make_app.py` (runs build.py, writes `app.html`) → `node audit.js` → commit and push to `main`. Live within about 5 minutes. No Firebase deploy needed.
 - `site_head.html` holds the head block (manifest, icons, theme color). `shell_body.html` is the shell's body.
 - John pastes a GitHub token at the start of each chat; never commit it.
+
+## Conference talks (added Dec 2026)
+- `tools/gc_crawl.py tools/gc_talks.json` crawls every General Conference talk 1996 to today (title, speaker, calling, every scripture link in the talk). Re-run it after each conference; it only fetches new talks.
+- `python3 tools/gc_export.py nt` writes `talks_gc.js` (talks + the verses their footnotes cite). Only the New Testament is exported so far; add `ot bofm dc pgp` once their book codes are mapped in `BK`.
+- In the app, `TALKS_ALL` = the hand-picked `TALKS` + `GC_TALKS`. Seek still uses only `TALKS`.
