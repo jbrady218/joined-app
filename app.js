@@ -81,7 +81,7 @@ const SCROLL=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M
 const SCROLL_SM=`<span style="display:inline-block;width:16px;vertical-align:-3px">${SCROLL}</span>`;
 let view="home",volId="ot",LAST="";
 const CFM=[{start:"2026-11-09",end:"2026-11-15",title:"“There Is No Other God That Can Deliver”",block:"Daniel 1–7",ch:1,u:"https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-old-testament-2026/46?lang=eng"}];
-const CFM_HOME="https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-old-testament-2026?lang=eng";
+const CFM_HOME="https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-new-testament-2027?lang=eng";
 function cfmNow(){const d=new Date();const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;return CFM.find(w=>iso>=w.start&&iso<=w.end);}
 function fmtWeek(w){const m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];const a=w.start.split("-").map(Number),b=w.end.split("-").map(Number);return `${m[a[1]-1]} ${a[2]}–${a[1]===b[1]?"":m[b[1]-1]+" "}${b[2]}`;}
 function recentItems(lim){const it=[];
@@ -195,7 +195,7 @@ function renderHome(){
   <section class="today4">
     <a class="t4row" href="${hashFor(lb,lc)}"><span class="t4-ico" aria-hidden="true">${IC.read}</span><div class="t4-txt"><span class="t4-eye">Resume</span><strong>${chapLabel(lb,lc)}</strong><span>${esc(CHAPTERS[CK(lb,lc)].title)}</span></div><span class="arr" aria-hidden="true">→</span></a>
     ${w?`<div class="t4row"><span class="t4-ico" aria-hidden="true">${IC.cal}</span><div class="t4-txt"><span class="t4-eye">Come, Follow Me · ${fmtWeek(w)}</span><strong>${esc(w.block)}</strong><span>${esc(w.title)}</span></div><div class="t4-acts"><a class="btn primary" href="#dan-${w.ch}">Read</a><a class="btn" href="${w.u}" target="_blank" rel="noopener">Lesson ↗</a></div></div>`
-      :`<a class="t4row" href="${CFM_HOME}" target="_blank" rel="noopener"><span class="t4-ico" aria-hidden="true">${IC.cal}</span><div class="t4-txt"><span class="t4-eye">Come, Follow Me</span><strong>This week's lesson</strong><span>Open the 2026 Old Testament manual</span></div><span class="arr">↗</span></a>`}
+      :`<a class="t4row" href="${CFM_HOME}" target="_blank" rel="noopener"><span class="t4-ico" aria-hidden="true">${IC.cal}</span><div class="t4-txt"><span class="t4-eye">Come, Follow Me</span><strong>This week's lesson</strong><span>Open the 2027 New Testament manual</span></div><span class="arr">↗</span></a>`}
   </section>
 
   <section class="hsect"><div class="h-head"><h2 class="h4-h">Library</h2><span class="muted" style="font-size:13px">More books coming soon</span></div>

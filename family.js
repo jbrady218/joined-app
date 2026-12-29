@@ -1,6 +1,6 @@
 // ---- Family Come, Follow Me: a short reading and question for each day, sized for your children's ages ----
 const FAM_AGES=[["Ages 3–7","little"],["Ages 8–11","kids"],["Ages 12–17","teens"],["Adults","adults"]];
-const GL_SLUG={Daniel:"ot/dan",Hosea:"ot/hosea",Joel:"ot/joel",Amos:"ot/amos",Obadiah:"ot/obad",Jonah:"ot/jonah",Micah:"ot/micah",Nahum:"ot/nahum",Habakkuk:"ot/hab",Zephaniah:"ot/zeph",Haggai:"ot/hag",Zechariah:"ot/zech",Malachi:"ot/mal",Isaiah:"ot/isa",Luke:"nt/luke"};
+const GL_SLUG={Daniel:"ot/dan",Hosea:"ot/hosea",Joel:"ot/joel",Amos:"ot/amos",Obadiah:"ot/obad",Jonah:"ot/jonah",Micah:"ot/micah",Nahum:"ot/nahum",Habakkuk:"ot/hab",Zephaniah:"ot/zeph",Haggai:"ot/hag",Zechariah:"ot/zech",Malachi:"ot/mal",Isaiah:"ot/isa",Matthew:"nt/matt",Mark:"nt/mark",Luke:"nt/luke",John:"nt/john"};
 // Videos from the Church's own media library, matched to a day's reading. Checked against each video's page.
 // Videos from the Church's own YouTube channels only. Each one checked against the channel that posted it.
 // kids:1 = made for children, so it is not shown to the Adults group.
@@ -14,7 +14,7 @@ function famHTML(){if(typeof FAM==="undefined")return "";const {iso,date,day}=fa
   const dl=date.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
   const chips=`<div class="fam-ages" role="radiogroup" aria-label="Children's ages">${FAM_AGES.map(([l],i)=>`<button role="radio" aria-checked="${i===ai}" data-famage="${i}">${l}</button>`).join("")}</div>`;
   const nav=`<div class="fam-nav"><button class="lnk" data-famnav="-1" ${iso<=first?"disabled":""}>‹ Previous day</button>${FAM_OFF?`<button class="lnk" data-famnav="0">Back to today</button>`:""}<button class="lnk" data-famnav="1" ${iso>=last?"disabled":""}>Next day ›</button></div>`;
-  if(!day)return `<section class="fam"><div class="fam-head"><div><span class="eyebrow">Family Come, Follow Me</span><h2>${esc(dl)}</h2></div></div><p class="muted">Readings for this day aren't ready yet. Open this week's <a href="https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-old-testament-2026?lang=eng" target="_blank" rel="noopener">Come, Follow Me lesson ↗</a>.</p>${nav}</section>`;
+  if(!day)return `<section class="fam"><div class="fam-head"><div><span class="eyebrow">Family Come, Follow Me</span><h2>${esc(dl)}</h2></div></div><p class="muted">Readings for this day aren't ready yet. Open this week's <a href="https://www.churchofjesuschrist.org/study/manual/come-follow-me-for-home-and-church-new-testament-2027?lang=eng" target="_blank" rel="noopener">Come, Follow Me lesson ↗</a>.</p>${nav}</section>`;
   const W=FAM_WEEKS[day.w],a=day.a[ai],book=a.r.replace(/\s[\d:–,;\s]+$/,""),c=a.v[0][0];
   const inJoined=Object.entries(BOOKS).find(([k,B])=>B.name===book||bname(k)===book),jk=inJoined&&inJoined[1].chs.includes(c)?inJoined[0]:null;
   const read=jk?`<a class="btn" href="#${jk}-${c}">Read ${esc(book)} ${c} in Henos</a>`:`<a class="btn" href="https://www.churchofjesuschrist.org/study/scriptures/${GL_SLUG[book]||""}/${c}?lang=eng" target="_blank" rel="noopener">Read ${esc(book)} ${c} ↗</a>`;
@@ -24,7 +24,7 @@ function famHTML(){if(typeof FAM==="undefined")return "";const {iso,date,day}=fa
    <div class="fam-head"><div><span class="eyebrow">Family Come, Follow Me</span><p class="fam-date">${FAM_OFF===0||Math.abs(FAM_OFF)===1?`<b>${esc(when)}</b> · `:""}${esc(dl)}</p><h2>${esc(day.t)}</h2>
     <p class="fam-wk">This week: ${esc(W.b)} · <a href="${W.u}" target="_blank" rel="noopener">${esc(W.t)} ↗</a></p></div></div>
    ${chips}
-   <div class="fam-ctx"><div class="fam-lbl">Before you read</div><p>${esc(ai<2?day.ck:day.cf)}</p>${day.wd?`<p class="fam-word"><span class="fw-k">Word to know</span> <b>${esc(day.wd[0])}</b> · <span class="fw-h" lang="${day.wd[3]==="Aramaic"?"arc":"he"}" dir="rtl">${day.wd[1]}</span> <i>${esc(day.wd[2])}</i> (${esc(day.wd[3])}): ${esc(day.wd[4])}</p>`:""}</div>
+   <div class="fam-ctx"><div class="fam-lbl">Before you read</div><p>${esc(ai<2?day.ck:day.cf)}</p>${day.wd?`<p class="fam-word"><span class="fw-k">Word to know</span> <b>${esc(day.wd[0])}</b> · <span class="fw-h" lang="${day.wd[3]==="Greek"?"grc":day.wd[3]==="Aramaic"?"arc":"he"}" dir="${day.wd[3]==="Greek"?"ltr":"rtl"}">${day.wd[1]}</span> <i>${esc(day.wd[2])}</i> (${esc(day.wd[3])}): ${esc(day.wd[4])}</p>`:""}</div>
    <div class="fam-body"><div class="fam-read"><div class="fam-lbl">Read together · ${esc(a.r)}</div><div class="fam-vs">${verses}</div>
      ${a.v.length>4?`<button class="lnk" data-famall>${FAM_ALL?"Show less":`Show all ${a.v.length} verses`}</button>`:""}</div>
     <div class="fam-talk"><div class="fam-lbl">Talk about it</div><p class="fam-q">${esc(a.q)}</p>${a.act?`<div class="fam-lbl">Try this</div><p class="fam-act">${esc(a.act)}</p>`:""}${FAM_VID[day.d]&&!(FAM_VID[day.d][3]&&ai===FAM_AGES.length-1)?ytCard(FAM_VID[day.d]):""}${read}</div></div>
